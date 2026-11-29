@@ -12,6 +12,7 @@ import {
   Lock,
   PackageCheck,
   Compass,
+  Layers,
 } from "lucide-react";
 import { Button } from "@/lib/components/ui/inputs/button";
 import { Logo } from "@/lib/components/assets/logo/logo";
@@ -78,6 +79,18 @@ const FEATURES: Feature[] = [
     icon: Lock,
     tag: "Security",
     href: "https://projectsveltos.io/latest/features/configuration_drift/#namespace-scoped-watch-mode",
+  },
+  {
+    title: "Agent Grouping",
+    description:
+      "In agentless mode, one sveltos-agent and one drift-detection-manager serve a group of clusters instead of one per cluster.",
+    getContext: (clusters) =>
+      clusters > 0
+        ? "The number of agent Deployments in the management cluster stops growing with every cluster you add: it follows the group size you choose."
+        : "",
+    icon: Layers,
+    tag: "Scalability",
+    href: "https://projectsveltos.io/latest/getting_started/install/agentless_agent_grouping/",
   },
   {
     title: "AI-Powered Management",

@@ -4,6 +4,7 @@ import { CheckIcon } from "@radix-ui/react-icons";
 import { Sparkles } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
+import { getMcpErrorMessage } from "@/utils/mcpErrorMessage";
 
 export function VerifyInstallation() {
   const { t } = useTranslation();
@@ -26,7 +27,7 @@ export function VerifyInstallation() {
       isLoading={installationQuery?.isFetching}
       mcpResponse={
         installationQuery?.isError
-          ? t("common.mcp_unavailable")
+          ? getMcpErrorMessage(installationQuery.error, t)
           : installationQuery?.data?.details || t("common.no_verification_data")
       }
     >

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import client from "@/api-client/apiClient";
+import { SHOWS_ERROR_INLINE_META } from "@/utils/queryErrorToast";
 import { API_ENDPOINTS } from "@/api-client/endpoints";
 import { FailedProfile } from "@/types/profile.types";
 interface InstallationMcpResponse {
@@ -101,6 +102,8 @@ function useMcp(
       ),
     enabled: false,
     placeholderData: "",
+    retry: false,
+    meta: SHOWS_ERROR_INLINE_META,
   });
 
   const debugClusterQuery = useQuery({
@@ -109,6 +112,8 @@ function useMcp(
     enabled: false,
     gcTime: 0,
     staleTime: 0,
+    retry: false,
+    meta: SHOWS_ERROR_INLINE_META,
   });
 
   const installationQuery = useQuery({
@@ -117,6 +122,8 @@ function useMcp(
     enabled: false,
     placeholderData: { details: [], is_correctly_installed: false },
     gcTime: 0,
+    retry: false,
+    meta: SHOWS_ERROR_INLINE_META,
   });
 
   return {

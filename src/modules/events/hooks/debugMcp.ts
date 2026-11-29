@@ -1,6 +1,7 @@
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import client from "@/api-client/apiClient";
 import { API_ENDPOINTS } from "@/api-client/endpoints";
+import { SHOWS_ERROR_INLINE_META } from "@/utils/queryErrorToast";
 
 interface DebugMcpParams {
   namespace: string;
@@ -30,5 +31,6 @@ export const useEventClusterDebugMcp = (
     queryFn: () => fetchDebugMcp(params),
     enabled,
     retry: false,
+    meta: SHOWS_ERROR_INLINE_META,
   });
 };

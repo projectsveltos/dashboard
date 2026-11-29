@@ -7,6 +7,7 @@ import {
   QueryCache,
 } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
+import { shouldToastQueryError } from "@/utils/queryErrorToast";
 import { useEffect, useMemo } from "react";
 import useAuth from "@/modules/authentication/hooks/useAuth";
 import { useOidcTokenSync } from "@/modules/authentication/hooks/useOidcTokenSync";
@@ -26,7 +27,7 @@ export default function App() {
     () =>
       new QueryClient({
         queryCache: new QueryCache({
-          onError: (error: unknown) => {
+          onError: (error: unknown, query) => {
             if (error instanceof Error) {
               if (
                 isAxiosError(error) &&
@@ -36,7 +37,9 @@ export default function App() {
                 window.location.href = "/login?error=unauthorized";
                 toast.error("Unauthorized, please login again");
               }
-              toast.error(`Something went wrong: ${error.message}`);
+              if (shouldToastQueryError(query.meta)) {
+                toast.error(`Something went wrong: ${error.message}`);
+              }
             }
           },
         }),

@@ -15,7 +15,7 @@ IMAGE_NAME ?= dashboard
 ARCH ?= $(shell go env GOARCH)
 OS ?= $(shell uname -s | tr A-Z a-z)
 export CONTROLLER_IMG ?= $(REGISTRY)/$(IMAGE_NAME)
-TAG ?= v1.18.0
+TAG ?= main
 # Commit the image is built from, stored in the revision label of the image
 GIT_COMMIT ?= $(shell git rev-parse HEAD)
 

@@ -108,6 +108,8 @@
     "no_debug_data": "No debug data available.",
     "no_debug_data_relax": "Relax, nothing to debug here!",
     "mcp_unavailable": "Unable to reach the MCP server. Try again later.",
+    "mcp_forbidden": "You are not allowed to run this check.",
+    "mcp_failed": "The request to the MCP server failed.",
     "updates": "Updates",
     "update_available": "Update Available",
     "no_updates_data_relax": "Relax, everything is up to date!",

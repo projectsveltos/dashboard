@@ -19,6 +19,7 @@ import { HealthStatusLabel } from "@/lib/components/ui/data-display/health-statu
 import { isUnhealthy } from "@/utils/healthStatus";
 import { buildClusterHealthPath } from "@/utils/clusterHealthPath";
 import { DriftDialog } from "@/modules/clusters/cluster-information/components/addonsTable/DriftDialog";
+import { getMcpErrorMessage } from "@/utils/mcpErrorMessage";
 
 interface ProfileRowProps {
   row: AddonData;
@@ -77,7 +78,7 @@ export const ProfileRow = ({ row, columns }: ProfileRowProps) => {
                     isLoading={debugProfileClusterQuery?.isFetching}
                     mcpResponse={
                       debugProfileClusterQuery?.isError
-                        ? t("common.mcp_unavailable")
+                        ? getMcpErrorMessage(debugProfileClusterQuery.error, t)
                         : debugProfileClusterQuery?.data
                           ? debugProfileClusterQuery.data
                           : t("common.no_debug_data")

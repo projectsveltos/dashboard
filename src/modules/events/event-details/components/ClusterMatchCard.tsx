@@ -12,6 +12,7 @@ import { EventResourcesDialog } from "@/modules/events/event-details/components/
 import { useEventClusterDebugMcp } from "@/modules/events/hooks/debugMcp";
 import { typeFromPath } from "@/utils/GetPathFromType";
 import { getClusterInfoType } from "@/utils/GetClusterInfoType";
+import { getMcpErrorMessage } from "@/utils/mcpErrorMessage";
 
 export const ClusterMatchCard = ({
   cluster,
@@ -104,7 +105,7 @@ export const ClusterMatchCard = ({
           isLoading={McpQuery?.isRefetching}
           mcpResponse={
             McpQuery?.isError
-              ? t("common.mcp_unavailable")
+              ? getMcpErrorMessage(McpQuery.error, t)
               : McpQuery?.data && McpQuery.data.length > 0
                 ? McpQuery.data
                 : t("common.relax_no_errors")

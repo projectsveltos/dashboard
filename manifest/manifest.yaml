@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: copy-dist
-          image: docker.io/projectsveltos/dashboard:v1.18.0
+          image: docker.io/projectsveltos/dashboard:main
           command: ["sh", "-c", "cp -R /app/dist/. /work/"]
           securityContext:
             allowPrivilegeEscalation: false
@@ -36,12 +36,12 @@ spec:
               mountPath: /work
       containers:
         - name: dashboard
-          image: docker.io/projectsveltos/dashboard:v1.18.0
+          image: docker.io/projectsveltos/dashboard:main
           ports:
             - containerPort: 5173
           env:
             - name: VITE_APP_VERSION
-              value: v1.18.0
+              value: main
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

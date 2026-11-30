@@ -108,6 +108,8 @@
     "no_debug_data": "لا تتوفر بيانات للتحقيق.",
     "no_debug_data_relax": "استرخ، لا يوجد شيء للتحقيق فيه هنا!",
     "mcp_unavailable": "تعذر الوصول إلى خادم MCP. حاول مرة أخرى لاحقًا.",
+    "mcp_forbidden": "غير مسموح لك بتشغيل هذا الفحص.",
+    "mcp_failed": "فشل الطلب إلى خادم MCP.",
     "updates": "التحديثات",
     "update_available": "تحديث متوفر",
     "no_updates_data_relax": "استرخ، كل شيء محدث!",

@@ -8,6 +8,7 @@ import { MatchingClusterEntry } from "@/types/classifier.types";
 import { typeFromPath } from "@/utils/GetPathFromType";
 import { McpButton } from "@/lib/components/ui/inputs/mcp-button";
 import { useClassifierClusterDebugMcp } from "@/modules/classifiers/hooks/debugMcp";
+import { getMcpErrorMessage } from "@/utils/mcpErrorMessage";
 
 export const MatchingClusterCard = ({
   cluster,
@@ -97,7 +98,7 @@ export const MatchingClusterCard = ({
           isLoading={McpQuery?.isRefetching}
           mcpResponse={
             McpQuery?.isError
-              ? t("common.mcp_unavailable")
+              ? getMcpErrorMessage(McpQuery.error, t)
               : McpQuery?.data && McpQuery.data.length > 0
                 ? McpQuery.data
                 : t("common.relax_no_errors")

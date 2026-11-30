@@ -7,6 +7,7 @@ import { RefreshButton } from "@/modules/common/components/actions/RefreshButton
 import { McpButton } from "@/lib/components/ui/inputs/mcp-button";
 import { DebugClusterResponse } from "@/hooks/useMcp";
 import { useTranslation } from "react-i18next";
+import { getMcpErrorMessage } from "@/utils/mcpErrorMessage";
 
 type ClusterHeadingProps = {
   name: string;
@@ -19,12 +20,14 @@ type ClusterHeadingProps = {
     refetch: () => void;
     isFetching: boolean;
     isError: boolean;
+    error?: unknown;
     data?: DebugClusterResponse;
   };
   outdatedHelmChartsQuery?: {
     refetch: () => void;
     isFetching: boolean;
     isError: boolean;
+    error?: unknown;
     data?: string[];
   };
 };
@@ -104,7 +107,7 @@ export const ClusterHeading = ({
             }
             mcpResponse={
               outdatedHelmChartsQuery?.isError
-                ? t("common.mcp_unavailable")
+                ? getMcpErrorMessage(outdatedHelmChartsQuery.error, t)
                 : outdatedHelmChartsQuery?.data?.length
                   ? outdatedHelmChartsQuery.data
                   : t("common.no_updates_data_relax")
@@ -117,7 +120,7 @@ export const ClusterHeading = ({
             isLoading={mcpDebugQuery?.isFetching}
             mcpResponse={
               mcpDebugQuery?.isError
-                ? t("common.mcp_unavailable")
+                ? getMcpErrorMessage(mcpDebugQuery.error, t)
                 : mcpDebugQuery?.data?.formattedData?.length
                   ? mcpDebugQuery.data.formattedData
                   : t("common.no_debug_data_relax")

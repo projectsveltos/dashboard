@@ -109,6 +109,8 @@
     "no_debug_data": "Aucune donnée de débogage disponible.",
     "no_debug_data_relax": "Détendez-vous, rien à déboguer ici !",
     "mcp_unavailable": "Impossible de contacter le serveur MCP. Réessayez plus tard.",
+    "mcp_forbidden": "Vous n'êtes pas autorisé à exécuter cette vérification.",
+    "mcp_failed": "La requête au serveur MCP a échoué.",
     "updates": "Mises à jour",
     "update_available": "Mise à jour disponible",
     "no_updates_data_relax": "Détendez-vous, tout est à jour !",

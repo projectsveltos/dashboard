@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/lib/components/ui/inputs/dropdown-menu";
 import { ExternalLink, MoreHorizontal } from "lucide-react";
+import { PendingChangeBadge } from "@/modules/clusters/cluster-information/components/pending/PendingChangeBadge";
 
 interface HelmRowProps {
   row: AddonData;
@@ -96,6 +97,24 @@ export const HelmRow = ({ row, columns, onOpenRepo }: HelmRowProps) => {
                 >
                   {newerVersion}
                 </Badge>
+              )}
+            </TableCell>
+          );
+        }
+        if (key === AddonTableTypes.PENDING) {
+          return (
+            <TableCell key={colIndex} className={column.className}>
+              {row.pendingItem ? (
+                <div className="space-y-1">
+                  <PendingChangeBadge change={row.pendingItem.change} />
+                  {row.pendingItem.detail && (
+                    <div className="text-xs text-muted-foreground">
+                      {row.pendingItem.detail}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <span className="text-muted-foreground">-</span>
               )}
             </TableCell>
           );

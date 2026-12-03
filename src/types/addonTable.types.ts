@@ -13,6 +13,7 @@ export enum AddonTableTypes {
   FAILURE_MESSAGE = "failureMessage",
   DRIFT = "driftHistory",
   HEALTH = "healthStatus",
+  PENDING = "pending",
 }
 export interface AddonColumn {
   label: string;

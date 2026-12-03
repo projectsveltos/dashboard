@@ -1,5 +1,5 @@
 import { Button } from "@/lib/components/ui/inputs/button";
-import { ArrowUpCircle, Check, ChevronLeft } from "lucide-react";
+import { ArrowUpCircle, Check, ChevronLeft, Pause } from "lucide-react";
 import { Badge } from "@/lib/components/ui/data-display/badge";
 import { useNavigate } from "react-router-dom";
 import { Icons } from "@/lib/components/icons";
@@ -13,6 +13,9 @@ type ClusterHeadingProps = {
   name: string;
   version?: string;
   ready?: boolean;
+  paused?: boolean;
+  // Number of features with changes not deployed yet to a paused cluster
+  pendingCount?: number;
   namespace?: string;
   hideDetails?: boolean;
   failureMsg?: string | null;
@@ -36,6 +39,8 @@ export const ClusterHeading = ({
   name,
   version,
   ready,
+  paused,
+  pendingCount,
   hideDetails,
   namespace,
   failureMsg,
@@ -86,6 +91,18 @@ export const ClusterHeading = ({
           >
             <Icons.k8s className="w-4 h-4 mr-1" />
             {failureMsg ? "Unhealthy" : "Healthy"}
+          </Badge>
+        )}
+        {!hideDetails && paused && (
+          <Badge
+            variant="outline"
+            className="ml-auto sm:ml-0 flex items-center border-amber-500 bg-amber-50 text-amber-700 dark:border-amber-400 dark:bg-amber-950 dark:text-amber-300"
+          >
+            <Pause className="w-4 h-4 mr-1" />
+            {t("common.paused")}
+            {pendingCount
+              ? ` · ${t("common.pending_count", { number: pendingCount })}`
+              : ""}
           </Badge>
         )}
         {!hideDetails && (

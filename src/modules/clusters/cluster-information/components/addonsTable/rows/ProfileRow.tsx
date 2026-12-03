@@ -20,6 +20,7 @@ import { isUnhealthy } from "@/utils/healthStatus";
 import { buildClusterHealthPath } from "@/utils/clusterHealthPath";
 import { DriftDialog } from "@/modules/clusters/cluster-information/components/addonsTable/DriftDialog";
 import { getMcpErrorMessage } from "@/utils/mcpErrorMessage";
+import { PendingDialog } from "@/modules/clusters/cluster-information/components/pending/PendingDialog";
 
 interface ProfileRowProps {
   row: AddonData;
@@ -115,6 +116,17 @@ export const ProfileRow = ({ row, columns }: ProfileRowProps) => {
                 />
               ) : (
                 // Not monitored: a blank cell could be read as healthy
+                <span className="text-muted-foreground">-</span>
+              )}
+            </TableCell>
+          );
+        }
+        if (key === AddonTableTypes.PENDING) {
+          return (
+            <TableCell key={colIndex} className={column.className}>
+              {row.pendingFeature ? (
+                <PendingDialog feature={row.pendingFeature} />
+              ) : (
                 <span className="text-muted-foreground">-</span>
               )}
             </TableCell>

@@ -19,6 +19,7 @@ import { FC, useState } from "react";
 import { getRowsAndTotal } from "@/modules/clusters/cluster-information/components/addonsTable/utils/addonsTableUtils";
 import { typeConfig } from "@/modules/clusters/cluster-information/components/addonsTable/config/typeConfig";
 import { AddonTableData, TableAddonTypes } from "@/types/addon.types";
+import { AddonTableTypes } from "@/types/addonTable.types";
 
 interface AddonsTableProps {
   data: AddonTableData;
@@ -42,7 +43,11 @@ export const AddonsTable: FC<AddonsTableProps> = ({
   const [page, setUIPage] = useState<number>(appConfig.defaultPage);
 
   const { rows, total } = getRowsAndTotal(data, type);
-  const { columns, RowComponent } = typeConfig[type];
+  const { columns: allColumns, RowComponent } = typeConfig[type];
+  // The Pending column is for a paused cluster with something not deployed yet
+  const columns = data.showPending
+    ? allColumns
+    : allColumns.filter((column) => column.keys !== AddonTableTypes.PENDING);
 
   const [PaginationUI] = usePagination(
     total,

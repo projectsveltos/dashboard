@@ -36,6 +36,12 @@ export const profileColumns: Column[] = [
     keys: AddonTableTypes.FAILURE_MESSAGE,
   },
   {
+    // Only shown for a paused cluster with something pending
+    label: "common.pending",
+    className: "hidden sm:table-cell max-w-none",
+    keys: AddonTableTypes.PENDING,
+  },
+  {
     label: "common.drift",
     // max-w-none: the cell clips at 6rem otherwise, and the Drift history button shows as "..."
     className: "hidden sm:table-cell max-w-none",
@@ -60,6 +66,12 @@ export const helmColumns: Column[] = [
     label: "common.update_available",
     className: "hidden sm:table-cell",
     keys: AddonTableTypes.HELM_UPDATE,
+  },
+  {
+    // Only shown for a paused cluster with something pending
+    label: "common.pending",
+    className: "hidden sm:table-cell max-w-none",
+    keys: AddonTableTypes.PENDING,
   },
   {
     label: "common.last_applied",

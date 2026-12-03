@@ -3,6 +3,7 @@ export const API_ENDPOINTS = {
   HELM_CHART: "/helmcharts",
   PROFILE_STATUSES: "/getClusterStatus",
   CLUSTER_HEALTH: "/clusterHealth",
+  PENDING_FEATURES: "/pendingFeatures",
   CAPI_CLUSTERS: "/capiclusters",
   SVELTOS_CLUSTERS: "/sveltosclusters",
   PROFILES: "/profiles",

@@ -5,4 +5,5 @@ onlyBuiltDependencies:
   - esbuild
 overrides:
   brace-expansion@^5.0.8: ^5.0.12
+  minimatch@^10.2.6: ^11.0.1
   picomatch: ^4.0.3

@@ -10,6 +10,9 @@ import { ErrorQuery } from "@/modules/common/components/feedback/ErrorQuery";
 import { useClusterTableInfo } from "@/modules/clusters/cluster-information/hooks/useClusterTableInfo";
 import { useMcp } from "@/hooks/useMcp";
 import { useOutdatedHelmCharts } from "@/hooks/useOutdatedHelmCharts";
+import { usePendingFeatures } from "@/modules/clusters/cluster-information/hooks/usePendingFeatures";
+import { PendingFeaturesBanner } from "@/modules/clusters/cluster-information/components/pending/PendingFeaturesBanner";
+import { addPendingToAddonsData } from "@/utils/pendingFeatures";
 import { getClusterInfoType } from "@/utils/GetClusterInfoType";
 import { Button } from "@/lib/components/ui/inputs/button";
 import { Tags } from "lucide-react";
@@ -41,6 +44,19 @@ export function ClusterInfoById() {
     (query) => query,
   );
 
+  // Only a paused cluster has something pending. If the request fails the page works as before.
+  const paused = InfoQuery.data?.managedClusters?.[0]?.clusterInfo?.paused;
+  const isPaused = paused === true || String(paused) === "true";
+  const pendingQuery = usePendingFeatures(
+    namespace as string,
+    name as string,
+    type as ClusterType,
+    isPaused,
+  );
+  const pendingFeatures = isPaused
+    ? (pendingQuery.data?.pendingFeatures ?? [])
+    : [];
+
   if (InfoQuery.isLoading) {
     return <LoadingAddons />;
   }
@@ -64,6 +80,8 @@ export function ClusterInfoById() {
           <ClusterHeading
             name={InfoQuery.data.managedClusters[0].name}
             ready={InfoQuery.data.managedClusters[0]?.clusterInfo.ready}
+            paused={isPaused}
+            pendingCount={pendingFeatures.length}
             failureMsg={
               InfoQuery.data.managedClusters[0]?.clusterInfo.failureMessage
             }
@@ -98,19 +116,24 @@ export function ClusterInfoById() {
               </Button>
             </div>
           </div>
+          <PendingFeaturesBanner features={pendingFeatures} />
           <div className="bg-card rounded-xl border border-border overflow-hidden">
             <Addons
               setPage={setPage}
+              pendingFeatures={pendingFeatures}
               loading={
                 helmChartQuery.data.isLoading ||
                 resourcesQuery.data.isLoading ||
                 profileQuery.data.isLoading
               }
-              addonsData={{
-                [AddonTypes.HELM]: helmChartQuery.data || [],
-                [AddonTypes.RESOURCE]: resourcesQuery.data || [],
-                [AddonTypes.PROFILE]: profileQuery.data || [],
-              }}
+              addonsData={addPendingToAddonsData(
+                {
+                  [AddonTypes.HELM]: helmChartQuery.data || [],
+                  [AddonTypes.RESOURCE]: resourcesQuery.data || [],
+                  [AddonTypes.PROFILE]: profileQuery.data || [],
+                },
+                pendingFeatures,
+              )}
             />
           </div>
         </div>

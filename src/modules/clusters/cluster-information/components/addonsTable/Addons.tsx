@@ -36,16 +36,27 @@ import {
   addonTabSlug,
 } from "@/utils/addonTabs";
 import { useTranslation } from "react-i18next";
+import { PendingFeature } from "@/types/pending.types";
+import { getPendingTabCounts } from "@/utils/pendingFeatures";
+import { PendingChanges } from "@/modules/clusters/cluster-information/components/pending/PendingChanges";
 
 interface ResourceTableProps {
   addonsData: Record<TableAddonTypes, AddonTableData>;
   loading: boolean;
+  // What is not deployed yet to a paused cluster
+  pendingFeatures?: PendingFeature[];
 
   setPage: (page: number, type: TableAddonTypes) => void;
 }
 
-export function Addons({ addonsData, setPage, loading }: ResourceTableProps) {
+export function Addons({
+  addonsData,
+  setPage,
+  loading,
+  pendingFeatures = [],
+}: ResourceTableProps) {
   const { t } = useTranslation();
+  const pendingTabCounts = getPendingTabCounts(pendingFeatures);
   /* The tab is in the URL, so it can be linked to. By default, we show helm charts */
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = addonTabFromParam(searchParams.get(ADDONS_TAB_PARAM));
@@ -100,6 +111,14 @@ export function Addons({ addonsData, setPage, loading }: ResourceTableProps) {
                 {addonTypes.map((tab: AddonTypes) => (
                   <TabsTrigger key={tab} value={tab}>
                     {tab}
+                    {(pendingTabCounts[tab as TableAddonTypes] ?? 0) > 0 && (
+                      <span
+                        className="ml-2 rounded-full bg-amber-100 px-2 text-xs text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                        title={t("common.pending")}
+                      >
+                        {pendingTabCounts[tab as TableAddonTypes]}
+                      </span>
+                    )}
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -114,12 +133,15 @@ export function Addons({ addonsData, setPage, loading }: ResourceTableProps) {
                   {type === AddonTypes.UNHEALTHY ? (
                     <ClusterHealthView />
                   ) : (
-                    <AddonsTable
-                      type={type}
-                      loading={loading}
-                      setPage={setPage}
-                      data={addonsData[type]}
-                    />
+                    <>
+                      <PendingChanges features={pendingFeatures} tab={type} />
+                      <AddonsTable
+                        type={type}
+                        loading={loading}
+                        setPage={setPage}
+                        data={addonsData[type]}
+                      />
+                    </>
                   )}
                 </TabsContent>
               ))}

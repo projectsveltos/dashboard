@@ -1,5 +1,6 @@
 import { AddonTableTypes } from "@/types/addonTable.types";
 import { HealthStatus } from "@/types/health.types";
+import { PendingFeature, PendingItem } from "@/types/pending.types";
 
 export enum AddonTypes {
   HELM = "Helm Charts",
@@ -15,6 +16,8 @@ export type AddonTableData = {
   resources?: AddonData[];
   totalResources?: number;
   profiles?: AddonData[];
+  // The cluster is paused and something is waiting to be deployed: the tables show the Pending column
+  showPending?: boolean;
 };
 export const addonTypes: AddonTypes[] = Object.values(AddonTypes);
 export type DriftedResource = {
@@ -36,6 +39,13 @@ export type AddonData = {
   // Health of the profile on the cluster. Only set on rows of profiles with health monitoring enabled.
   healthStatus?: HealthStatus;
   featureID?: string;
+  // Release of a Helm chart
+  releaseName?: string;
+  namespace?: string;
+  // What is not deployed yet to a paused cluster. A Helm row has the change of its release, a profile row the
+  // pending feature.
+  pendingItem?: PendingItem;
+  pendingFeature?: PendingFeature;
   driftHistory?: DriftHistory;
   icon?: string;
   lastAppliedTime?: string;

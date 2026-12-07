@@ -19,6 +19,8 @@ import { Logout } from "@/modules/authentication/Logout";
 import PreserveSearchNavigate from "@/hooks/NavigateWithParams";
 import { ProfilePage } from "@/modules/profiles/profiles-list/ProfilePage";
 
+import { PromotionsPage } from "@/modules/promotions/promotions-list/PromotionsPage";
+import { PromotionInformation } from "@/modules/promotions/promotion-information/PromotionInformation";
 import { EventsPage } from "@/modules/events/events-list/EventsPage";
 import EventDetails from "@/modules/events/event-details/EventDetails";
 import { ClassifiersPage } from "@/modules/classifiers/classifiers-list/ClassifiersPage";
@@ -60,6 +62,14 @@ export const routes: RouteObject[] = [
       {
         path: "/sveltos/overview",
         element: <OverviewPage />,
+      },
+      {
+        path: "/sveltos/promotions",
+        element: <PromotionsPage />,
+      },
+      {
+        path: "/sveltos/promotion/:name",
+        element: <PromotionInformation />,
       },
       {
         path: "/sveltos/events",

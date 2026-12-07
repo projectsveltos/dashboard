@@ -86,10 +86,16 @@ module.exports = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: 0 },
         },
+        // A stage being deployed when we cannot say how far it is: a segment sweeps across the bar
+        "stage-sweep": {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(250%)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "stage-sweep": "stage-sweep 1.4s ease-in-out infinite",
       },
       minHeight: {
         120: "20rem",

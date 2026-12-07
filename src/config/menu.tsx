@@ -4,6 +4,7 @@ import {
   Ship,
   Play,
   LayoutDashboard,
+  Rocket,
   Tags,
 } from "lucide-react";
 import { CardStackIcon } from "@radix-ui/react-icons";
@@ -33,6 +34,11 @@ export const mainMenu: NavItemWithChildren[] = [
     title: "Clusters",
     to: "/sveltos/clusters",
     icon: <Boxes className={"w-4 h-4"} />,
+  },
+  {
+    title: "Promotions",
+    to: "/sveltos/promotions",
+    icon: <Rocket className={"w-4 h-4"} />,
   },
   {
     title: "Profiles",

@@ -34,28 +34,8 @@ import {
   rolloutStates,
   rolloutStateStyle,
 } from "@/utils/rolloutState";
+import { ClusterStatus, getClusterStatus } from "@/utils/clusterStatus";
 import { useTranslation } from "react-i18next";
-
-type ClusterStatus = "failed" | "provisioning" | "provisioned";
-
-// The status of a cluster is derived from the status of its features
-function getClusterStatus(
-  features: MatchingCluster["clusterFeatureSummaries"],
-): ClusterStatus {
-  if (features.some((feature) => feature.failureMessage)) {
-    return "failed";
-  }
-
-  // No feature yet (for instance, waiting for a dependency) or a feature not deployed yet
-  if (
-    features.length === 0 ||
-    features.some((feature) => feature.status !== "Provisioned")
-  ) {
-    return "provisioning";
-  }
-
-  return "provisioned";
-}
 
 function ClusterStatusBadge({ status }: { status: ClusterStatus }) {
   const { t } = useTranslation();
@@ -63,6 +43,8 @@ function ClusterStatusBadge({ status }: { status: ClusterStatus }) {
   switch (status) {
     case "failed":
       return <Badge variant={"destructive"}>{t("common.failed")}</Badge>;
+    case "pending":
+      return <Badge variant={"outline"}>{t("common.pending")}</Badge>;
     case "provisioning":
       return <Badge variant={"warning"}>{t("common.provisioning")}</Badge>;
     default:
@@ -197,9 +179,7 @@ export default function MatchingClusterTable({
                         </TableCell>
                         <TableCell>
                           <ClusterStatusBadge
-                            status={getClusterStatus(
-                              cluster.clusterFeatureSummaries,
-                            )}
+                            status={getClusterStatus(cluster)}
                           />
                         </TableCell>
                         {showRollout && (

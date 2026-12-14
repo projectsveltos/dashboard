@@ -23,6 +23,7 @@ const useProfileInfo = (
   profile_namespace: string,
   profile_name: string,
   profile_kind: string,
+  enabled: boolean = true,
 ): UseQueryResult<ProfileInfo, Error> => {
   const queryKey = useMemo(
     () => ["profile-info", profile_namespace, profile_name, profile_kind],
@@ -32,6 +33,7 @@ const useProfileInfo = (
     queryKey,
     queryFn: () =>
       fetchProfileInfo(profile_namespace, profile_name, profile_kind),
+    enabled,
   });
 };
 

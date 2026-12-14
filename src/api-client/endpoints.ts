@@ -19,5 +19,7 @@ export const API_ENDPOINTS = {
   EVENT_RESOURCES: "/eventResources",
   CLASSIFIERS: "/classifiers",
   CLASSIFIER: "/classifier",
+  PROMOTIONS: "/promotions",
+  PROMOTION: "/promotion",
   STATS: "/stats",
 };

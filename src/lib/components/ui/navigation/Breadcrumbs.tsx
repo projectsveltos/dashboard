@@ -13,6 +13,8 @@ export function Breadcrumbs() {
     clusters: "common.clusters",
     profiles: "common.profiles",
     events: "common.events",
+    promotions: "common.promotions",
+    promotion: "common.promotions",
     cluster: "common.clusters",
     profile: "common.profiles",
     event: "common.events",

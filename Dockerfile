@@ -30,7 +30,7 @@ FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0
 
 # Keep nginx >= 1.30.7-r0: earlier builds affected by NGINX2Root (CVE-2026-123007).
 # renovate: datasource=repology depName=alpine_3_24/nginx versioning=loose
-ARG NGINX_VERSION=1.30.8-r1
+ARG NGINX_VERSION=1.30.8-r2
 # renovate: datasource=repology depName=alpine_3_24/gettext versioning=loose
 ARG GETTEXT_VERSION=1.0-r0
 RUN apk add --no-cache nginx="${NGINX_VERSION}" gettext="${GETTEXT_VERSION}" \

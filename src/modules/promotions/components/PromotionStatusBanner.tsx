@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Clock, Loader2 } from "lucide-react";
 
 import { Alert } from "@/lib/components/ui/feedback/alert";
@@ -44,13 +45,16 @@ function BannerIcon({ state }: { state: PromotionPosition["state"] }) {
   }
 }
 
-// Says where the promotion is, then what the controller reports about the stage which decides it
+// Says where the promotion is, then what the controller reports about the stage which decides it. action is what the
+// user can do about it, if anything: it is shown on the right.
 export function PromotionStatusBanner({
   promotion,
   position,
+  action,
 }: {
   promotion: PromotionSummary;
   position: PromotionPosition;
+  action?: ReactNode;
 }) {
   // Why the promotion waits is reported by the stage before the one it waits to start
   const stage = position.gatingStage ?? position.stage;
@@ -69,32 +73,35 @@ export function PromotionStatusBanner({
   return (
     <Alert className={cn(bannerStyle[position.state])}>
       <BannerIcon state={position.state} />
-      <div className="space-y-1">
-        <PromotionPositionText
-          promotion={promotion}
-          position={position}
-          className="text-sm font-semibold"
-        />
-        {description && (
-          <p className="text-sm">
-            {describeStageStatus(
-              t,
-              description,
-              position.gatingStage?.name,
-              position.stage?.name,
-            )}
-          </p>
-        )}
-        {failureMessage && (
-          <p className="text-sm text-red-700 dark:text-red-400 break-words">
-            {failureMessage}
-          </p>
-        )}
-        {hasFailedClusters && (
-          <p className="text-sm text-red-700 dark:text-red-400">
-            {t("common.failed_clusters_see_list")}
-          </p>
-        )}
+      <div className="flex items-center justify-between gap-4">
+        <div className="space-y-1">
+          <PromotionPositionText
+            promotion={promotion}
+            position={position}
+            className="text-sm font-semibold"
+          />
+          {description && (
+            <p className="text-sm">
+              {describeStageStatus(
+                t,
+                description,
+                position.gatingStage?.name,
+                position.stage?.name,
+              )}
+            </p>
+          )}
+          {failureMessage && (
+            <p className="text-sm text-red-700 dark:text-red-400 break-words">
+              {failureMessage}
+            </p>
+          )}
+          {hasFailedClusters && (
+            <p className="text-sm text-red-700 dark:text-red-400">
+              {t("common.failed_clusters_see_list")}
+            </p>
+          )}
+        </div>
+        {action}
       </div>
     </Alert>
   );

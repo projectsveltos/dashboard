@@ -1,20 +1,26 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  PromotionDetails,
   PromotionStage,
+  PromotionStageDetails,
   PromotionSummary,
   PromotionTrigger,
   StageClusterCounts,
 } from "@/types/promotion.types";
 import {
+  getApprovalAction,
   getAwaitingApprovalStageName,
   getPromotionPosition,
+  getPromotionRefetchInterval,
   getStageFailureMessage,
+  getStageNotReadyToApprove,
   getStageSegments,
   getStageState,
   markCurrentStage,
   matchesPromotionFilter,
   needsAttention,
+  PROMOTION_REFRESH_INTERVAL_MS,
 } from "@/utils/promotionState";
 
 function counts(
@@ -27,12 +33,19 @@ function counts(
   return { matching, provisioned, provisioning, pending, failed };
 }
 
+// Like the controller, which marks a stage as applied once all its clusters are provisioned (or failed within what the
+// stage tolerates)
 function stage(
   name: string,
   trigger: PromotionTrigger,
   clusterCounts?: StageClusterCounts,
   maxFailedClusters = 0,
 ): PromotionStage {
+  const settled =
+    clusterCounts !== undefined &&
+    clusterCounts.matching > 0 &&
+    clusterCounts.provisioned + clusterCounts.failed === clusterCounts.matching;
+
   return {
     name,
     trigger,
@@ -40,6 +53,7 @@ function stage(
     waitForPausedClusters: true,
     clusterProfileName: `promotion-${name}`,
     clusterCounts,
+    lastSuccessfulAppliedTime: settled ? "2026-12-16T18:34:43Z" : undefined,
   };
 }
 
@@ -90,6 +104,14 @@ describe("getStageState", () => {
     expect(getStageState(stage("qa", "auto", counts(5, 0, 0, 5, 0)))).toBe(
       "pending",
     );
+  });
+
+  it("is still deploying when every cluster is provisioned but the controller has not marked the stage as applied", () => {
+    const provisioned = {
+      ...stage("qa", "manual", counts(1, 1, 0, 0, 0)),
+      lastSuccessfulAppliedTime: undefined,
+    };
+    expect(getStageState(provisioned)).toBe("deploying");
   });
 
   it("is deploying when a cluster is being provisioned", () => {
@@ -221,6 +243,18 @@ describe("getPromotionPosition", () => {
     expect(position.gatingStage?.name).toBe("qa");
   });
 
+  it("is deploying, not waiting for approval, while the controller has not checked the provisioned stage", () => {
+    const unchecked = {
+      ...stage("qa", "manual", counts(1, 1, 0, 0, 0)),
+      lastSuccessfulAppliedTime: undefined,
+    };
+    const position = getPromotionPosition(
+      promotion(unchecked, stage("prod", "", undefined)),
+    );
+    expect(position.state).toBe("deploying");
+    expect(position.stage?.name).toBe("qa");
+  });
+
   it("is waiting when the stage before has an automatic trigger", () => {
     const position = getPromotionPosition(
       promotion(
@@ -347,5 +381,140 @@ describe("getAwaitingApprovalStageName", () => {
       promotion(stage("qa", "auto", counts(2, 1, 1, 0, 0)), stage("prod", "")),
     );
     expect(getAwaitingApprovalStageName(position)).toBeUndefined();
+  });
+});
+
+// A promotion as /promotion returns it: qa is done and has a manual trigger, prod is next
+function detailedPromotion(
+  qaAwaitingApproval: boolean | undefined,
+  canApprove: boolean | undefined,
+): PromotionDetails {
+  const stages: PromotionStageDetails[] = [
+    {
+      ...stage("qa", "manual", counts(2, 2, 0, 0, 0)),
+      awaitingApproval: qaAwaitingApproval,
+      clusterSelector: {},
+    },
+    { ...stage("prod", ""), clusterSelector: {} },
+  ];
+
+  return {
+    ...promotion(...stages),
+    canApprove,
+    profileSpec: {},
+    stages,
+  };
+}
+
+describe("getApprovalAction", () => {
+  it("offers the approval of the stage which waits for it, with the stage which starts next", () => {
+    const details = detailedPromotion(true, true);
+    const action = getApprovalAction(details, getPromotionPosition(details));
+
+    expect(action?.stage.name).toBe("qa");
+    expect(action?.nextStage.name).toBe("prod");
+    expect(action?.canApprove).toBe(true);
+  });
+
+  it("shows the action, which cannot be used, to a user who is not allowed to approve", () => {
+    const details = detailedPromotion(true, false);
+    const action = getApprovalAction(details, getPromotionPosition(details));
+
+    expect(action).toBeDefined();
+    expect(action?.canApprove).toBe(false);
+  });
+
+  it("does not allow what ui-backend does not say is allowed", () => {
+    const details = detailedPromotion(true, undefined);
+    const action = getApprovalAction(details, getPromotionPosition(details));
+
+    expect(action?.canApprove).toBe(false);
+  });
+
+  it("is not offered while the stage still has things to do before the approval", () => {
+    // The banner already says waiting for approval, but the controller is still in the delay or health checks
+    const details = detailedPromotion(false, true);
+    const position = getPromotionPosition(details);
+
+    expect(position.state).toBe("waitingForApproval");
+    expect(getApprovalAction(details, position)).toBeUndefined();
+  });
+
+  it("is not offered when the promotion is not waiting for an approval", () => {
+    const details = detailedPromotion(true, true);
+    details.stages[0] = {
+      ...details.stages[0],
+      trigger: "auto",
+      clusterCounts: counts(2, 1, 1, 0, 0),
+    };
+
+    expect(
+      getApprovalAction(details, getPromotionPosition(details)),
+    ).toBeUndefined();
+  });
+});
+
+describe("getPromotionRefetchInterval", () => {
+  const waitingForApproval = promotion(
+    stage("qa", "manual", counts(3, 3, 0, 0, 0)),
+    stage("prod", "", counts(10, 0, 0, 10, 0)),
+  );
+  const completed = promotion(
+    stage("qa", "manual", counts(3, 3, 0, 0, 0)),
+    stage("prod", "", counts(10, 10, 0, 0, 0)),
+  );
+
+  it("does not poll before the first answer", () => {
+    expect(getPromotionRefetchInterval(undefined)).toBe(false);
+    expect(getPromotionRefetchInterval([])).toBe(false);
+  });
+
+  it("polls a promotion which waits for an approval: the approval may come from somebody else", () => {
+    expect(getPromotionRefetchInterval([waitingForApproval])).toBe(
+      PROMOTION_REFRESH_INTERVAL_MS,
+    );
+  });
+
+  it("polls while any of the promotions is still moving", () => {
+    expect(getPromotionRefetchInterval([completed, waitingForApproval])).toBe(
+      PROMOTION_REFRESH_INTERVAL_MS,
+    );
+  });
+
+  it("stops once every promotion is completed", () => {
+    expect(getPromotionRefetchInterval([completed])).toBe(false);
+  });
+});
+
+describe("getStageNotReadyToApprove", () => {
+  it("names the stage before the approval while the controller has not paused it", () => {
+    const details = detailedPromotion(false, true);
+    const position = getPromotionPosition(details);
+
+    const stageName = getStageNotReadyToApprove(
+      position,
+      getApprovalAction(details, position),
+    )?.name;
+    expect(stageName).toBe("qa");
+  });
+
+  it("is absent once the approval can be given", () => {
+    const details = detailedPromotion(true, true);
+    const position = getPromotionPosition(details);
+
+    expect(
+      getStageNotReadyToApprove(position, getApprovalAction(details, position)),
+    ).toBeUndefined();
+  });
+
+  it("is absent when the promotion is not waiting for an approval", () => {
+    const deploying = promotion(
+      stage("qa", "manual", counts(3, 1, 2, 0, 0)),
+      stage("prod", "", undefined),
+    );
+
+    expect(
+      getStageNotReadyToApprove(getPromotionPosition(deploying), undefined),
+    ).toBeUndefined();
   });
 });

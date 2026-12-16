@@ -21,5 +21,6 @@ export const API_ENDPOINTS = {
   CLASSIFIER: "/classifier",
   PROMOTIONS: "/promotions",
   PROMOTION: "/promotion",
+  PROMOTION_APPROVE: "/promotion/approve",
   STATS: "/stats",
 };

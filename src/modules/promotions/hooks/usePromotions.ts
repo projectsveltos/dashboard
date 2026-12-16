@@ -6,7 +6,10 @@ import client from "@/api-client/apiClient";
 import { API_ENDPOINTS } from "@/api-client/endpoints";
 import { extractFiltersFromSearchParams } from "@/lib/utils";
 import { PromotionsListResponse } from "@/types/promotion.types";
-import { markCurrentStage } from "@/utils/promotionState";
+import {
+  getPromotionRefetchInterval,
+  markCurrentStage,
+} from "@/utils/promotionState";
 import { SearchConfig } from "@/lib/components/ui/inputs/SearchQueryParamInput";
 
 // ui-backend returns every promotion: there is no pagination
@@ -35,6 +38,8 @@ const usePromotions = (
   return useQuery({
     queryKey: ["promotions", filters],
     queryFn: () => fetchPromotions(filters),
+    refetchInterval: (query) =>
+      getPromotionRefetchInterval(query.state.data?.promotions),
     select: (data) => ({
       ...data,
       promotions: data.promotions.map(markCurrentStage),

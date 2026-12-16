@@ -1,4 +1,9 @@
-import { PromotionStage, PromotionSummary } from "@/types/promotion.types";
+import {
+  PromotionDetails,
+  PromotionStage,
+  PromotionStageDetails,
+  PromotionSummary,
+} from "@/types/promotion.types";
 
 // Where a stage is. The order is the one the states are listed in.
 export type StageState =
@@ -102,6 +107,12 @@ export function getStageState(stage: PromotionStage): StageState {
 
   const settled = counts.provisioned + counts.failed;
   if (counts.matching > 0 && settled === counts.matching) {
+    // Every cluster is provisioned, but the stage is not done until the controller says so: it still has to check
+    // the clusters (and, with a manual trigger, to pause for the approval). Showing it as done earlier would
+    // say the promotion moves on while the controller has not decided that yet.
+    if (!stage.lastSuccessfulAppliedTime) {
+      return "deploying";
+    }
     return counts.failed > 0 ? "doneWithFailures" : "done";
   }
 
@@ -172,6 +183,29 @@ export function getPromotionPosition(
   return { state: "waiting", stage, gatingStage: previous };
 }
 
+// How often a promotion which is still moving is reloaded: the controller needs some seconds to react to an
+// approval, and a promotion waits on clusters, delays and other people
+export const PROMOTION_REFRESH_INTERVAL_MS = 5_000;
+
+// A promotion which is completed does not change until its spec does: there is no reason to keep reloading it
+export function isPromotionSettled(promotion: PromotionSummary): boolean {
+  const { state } = getPromotionPosition(promotion);
+  return state === "completed" || state === "completedWithFailures";
+}
+
+// The refetchInterval of the queries which show promotions: poll until every promotion shown is settled. There is
+// nothing to poll before the first answer arrived.
+export function getPromotionRefetchInterval(
+  promotions?: PromotionSummary[],
+): number | false {
+  if (!promotions || promotions.length === 0) {
+    return false;
+  }
+  return promotions.every(isPromotionSettled)
+    ? false
+    : PROMOTION_REFRESH_INTERVAL_MS;
+}
+
 // The stage which does not start until somebody approves it, if the promotion is waiting for that
 export function getAwaitingApprovalStageName(
   position: PromotionPosition,
@@ -179,6 +213,53 @@ export function getAwaitingApprovalStageName(
   return position.state === "waitingForApproval"
     ? position.stage?.name
     : undefined;
+}
+
+// What the user can do about a promotion which waits for an approval
+export interface ApprovalAction {
+  // The stage with the manual trigger: approving it lets the promotion move on
+  stage: PromotionStageDetails;
+  // The stage which starts once the approval is given
+  nextStage: PromotionStageDetails;
+  // The user is allowed to approve. When false the action is shown, but cannot be used.
+  canApprove: boolean;
+}
+
+// The approval is offered only when the promotion is where the banner says it is (waiting for an approval) and
+// ui-backend says the stage can be approved now: not while the stage still has a delay or health checks to go
+// through, which the controller does before it asks for the approval.
+export function getApprovalAction(
+  promotion: PromotionDetails,
+  position: PromotionPosition,
+): ApprovalAction | undefined {
+  if (position.state !== "waitingForApproval") {
+    return undefined;
+  }
+
+  const index = promotion.stages.findIndex((stage) => stage.awaitingApproval);
+  const nextStage = promotion.stages[index + 1];
+  if (index < 0 || !nextStage) {
+    return undefined;
+  }
+
+  return {
+    stage: promotion.stages[index],
+    nextStage,
+    canApprove: promotion.canApprove === true,
+  };
+}
+
+// The stage which the promotion waits at for an approval which cannot be given yet: the clusters are provisioned, but
+// the controller has not paused the stage for the approval (it still has a delay or health checks to go through, or
+// has not looked at the clusters yet). Absent when the approval can be given, or the promotion is not waiting for one.
+export function getStageNotReadyToApprove(
+  position: PromotionPosition,
+  action: ApprovalAction | undefined,
+): PromotionStage | undefined {
+  if (position.state !== "waitingForApproval" || action) {
+    return undefined;
+  }
+  return position.gatingStage;
 }
 
 // The controller reports one failure message per stage, which names only the first cluster it met. When clusters

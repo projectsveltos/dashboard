@@ -23,6 +23,9 @@ export interface PromotionStage {
   clusterCounts?: StageClusterCounts;
   // Failed clusters Sveltos stopped retrying: they need somebody to fix them. The other failed clusters are retried.
   failedNonRetriable?: number;
+  // The promotion is done with this stage and waits only for somebody to approve its manual trigger. Set by ui-backend
+  // from what the controller reports: it is the only moment the stage can be approved.
+  awaitingApproval?: boolean;
   currentStatusDescription?: string;
   failureMessage?: string;
   lastSuccessfulAppliedTime?: string;
@@ -66,7 +69,15 @@ export interface PromotionStageDetails extends PromotionStage {
   };
 }
 
+// The body of the request which approves the manual trigger of a stage
+export interface ApprovePromotionRequest {
+  name: string;
+  stage: string;
+}
+
 export interface PromotionDetails extends PromotionSummary {
+  // The caller may approve the stage which waits for it. Always false when no stage waits for an approval.
+  canApprove?: boolean;
   // Same shape as the spec of a profile, without the cluster selector
   profileSpec: {
     tier?: number;

@@ -11,10 +11,16 @@ import { Button } from "@/lib/components/ui/inputs/button";
 import { RefreshButton } from "@/modules/common/components/actions/RefreshButton";
 import { DeployedCard } from "@/modules/promotions/components/DeployedCard";
 import {
+  getApprovalAction,
   getAwaitingApprovalStageName,
   getPromotionPosition,
+  getStageNotReadyToApprove,
 } from "@/utils/promotionState";
 import { PromotionStateBadge } from "@/modules/promotions/components/StateBadge";
+import {
+  ApprovalNotReady,
+  ApprovePromotionAction,
+} from "@/modules/promotions/components/ApprovePromotionAction";
 import { PromotionStatusBanner } from "@/modules/promotions/components/PromotionStatusBanner";
 import { StageCard } from "@/modules/promotions/components/StageCard";
 import { StagePanel } from "@/modules/promotions/components/StagePanel";
@@ -32,6 +38,8 @@ export function PromotionInformation() {
 
   const position = getPromotionPosition(data);
   const awaitingApprovalName = getAwaitingApprovalStageName(position);
+  const approvalAction = getApprovalAction(data, position);
+  const notReadyStage = getStageNotReadyToApprove(position, approvalAction);
   // Until a stage is selected, show the one which tells where the promotion is
   const selectedStage =
     data.stages.find((stage) => stage.name === selectedStageName) ??
@@ -64,7 +72,20 @@ export function PromotionInformation() {
         </div>
       </div>
 
-      <PromotionStatusBanner promotion={data} position={position} />
+      <PromotionStatusBanner
+        promotion={data}
+        position={position}
+        action={
+          approvalAction ? (
+            <ApprovePromotionAction
+              promotionName={data.name}
+              action={approvalAction}
+            />
+          ) : (
+            notReadyStage && <ApprovalNotReady stageName={notReadyStage.name} />
+          )
+        }
+      />
 
       <div className="flex items-stretch gap-2 overflow-x-auto p-1">
         {data.stages.map((stage, index) => (

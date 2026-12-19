@@ -37,5 +37,5 @@ export const appConfig: AppConfig = {
   },
   debounceDelay: 600,
   version: import.meta.env.VITE_APP_VERSION || "version number",
-  docs: "https://projectsveltos.github.io/sveltos/",
+  docs: "https://docs.projectsveltos.io/",
 };

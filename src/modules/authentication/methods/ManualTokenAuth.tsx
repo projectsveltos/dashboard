@@ -44,7 +44,7 @@ export const ManualTokenAuth = ({ onAuthenticate }: AuthMethodProps) => {
       </form>
       <div className="pt-4">
         <a
-          href="https://projectsveltos.github.io/sveltos/main/getting_started/optional/dashboard/#authentication"
+          href="https://docs.projectsveltos.io/main/getting_started/optional/dashboard/#authentication"
           target="_blank"
           rel="noopener noreferrer"
           className="text-xs font-medium text-primary hover:underline transition-all"

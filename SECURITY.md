@@ -33,4 +33,4 @@ To ensure the security of your deployment, follow these best practices:
 
 We are committed to transparency and will publicly disclose vulnerabilities after they have been resolved and patches have been made available. Details will be shared in the release notes or security advisories.
 
-For more information, refer to the [documentation](https://projectsveltos.github.io/sveltos/).
+For more information, refer to the [documentation](https://docs.projectsveltos.io/).

@@ -26,9 +26,9 @@ import {
 } from "@/lib/components/ui/data-display/card";
 import useOverviewStats from "@/modules/overview/hooks/useOverviewStats";
 
-const PRICING_URL = "https://website.projectsveltos.io/pricing/";
+const PRICING_URL = "https://projectsveltos.io/pricing/";
 // TODO: replace with the actual demo-booking URL when available
-const DEMO_URL = "https://website.projectsveltos.io/contact/";
+const DEMO_URL = "https://projectsveltos.io/contact/";
 
 interface Feature {
   title: string;
@@ -50,7 +50,7 @@ const FEATURES: Feature[] = [
         : "",
     icon: Network,
     tag: "Networking",
-    href: "https://projectsveltos.io/latest/register/register_cluster_pull_mode/",
+    href: "https://docs.projectsveltos.io/latest/register/register_cluster_pull_mode/",
   },
   {
     title: "Progressive Rollout Pipelines",
@@ -62,7 +62,7 @@ const FEATURES: Feature[] = [
         : "",
     icon: GitBranch,
     tag: "Deployment",
-    href: "https://projectsveltos.io/latest/deployment_order/progressive_rollout/",
+    href: "https://docs.projectsveltos.io/latest/deployment_order/progressive_rollout/",
   },
   {
     title: "Job-Based Health Validation",
@@ -70,7 +70,7 @@ const FEATURES: Feature[] = [
       "Run a Kubernetes Job after a deployment, such as a smoke test or a connectivity probe, and use its outcome as the health check.",
     icon: HeartPulse,
     tag: "Health",
-    href: "https://projectsveltos.io/latest/addons/clusterprofile/#job-based-health-validation",
+    href: "https://docs.projectsveltos.io/latest/addons/clusterprofile/#job-based-health-validation",
   },
   {
     title: "Least-Privilege Agents",
@@ -78,7 +78,7 @@ const FEATURES: Feature[] = [
       "Limit drift detection and the agents to specific namespaces instead of cluster-wide access. One annotation configures both.",
     icon: Lock,
     tag: "Security",
-    href: "https://projectsveltos.io/latest/features/configuration_drift/#namespace-scoped-watch-mode",
+    href: "https://docs.projectsveltos.io/latest/features/configuration_drift/#namespace-scoped-watch-mode",
   },
   {
     title: "Agent Grouping",
@@ -90,7 +90,7 @@ const FEATURES: Feature[] = [
         : "",
     icon: Layers,
     tag: "Scalability",
-    href: "https://projectsveltos.io/latest/getting_started/install/agentless_agent_grouping/",
+    href: "https://docs.projectsveltos.io/latest/getting_started/install/agentless_agent_grouping/",
   },
   {
     title: "AI-Powered Management",
@@ -102,7 +102,7 @@ const FEATURES: Feature[] = [
         : "",
     icon: Zap,
     tag: "AI",
-    href: "https://projectsveltos.io/latest/features/mcp/",
+    href: "https://docs.projectsveltos.io/latest/features/mcp/",
   },
   {
     title: "Dedicated Support & SLA",
@@ -110,7 +110,7 @@ const FEATURES: Feature[] = [
       "Direct line to Sveltos core engineers. Priority ticketing, guaranteed response times, and dedicated Slack.",
     icon: LifeBuoy,
     tag: "Support",
-    href: "https://website.projectsveltos.io/pricing/",
+    href: "https://projectsveltos.io/pricing/",
   },
   {
     title: "Priority Patches & Feature Delivery",
@@ -118,7 +118,7 @@ const FEATURES: Feature[] = [
       "CVE-patched images before the next release, with your bug fixes and feature requests prioritized.",
     icon: PackageCheck,
     tag: "Support",
-    href: "https://website.projectsveltos.io/pricing/",
+    href: "https://projectsveltos.io/pricing/",
   },
   {
     title: "Architectural Guidance",
@@ -126,7 +126,7 @@ const FEATURES: Feature[] = [
       "Expert guidance on architecture and best practices for running Sveltos in production.",
     icon: Compass,
     tag: "Support",
-    href: "https://website.projectsveltos.io/pricing/",
+    href: "https://projectsveltos.io/pricing/",
   },
 ];
 

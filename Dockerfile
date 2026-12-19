@@ -67,7 +67,7 @@ ARG GIT_COMMIT=unknown
 
 LABEL org.opencontainers.image.source="https://github.com/projectsveltos/dashboard" \
       org.opencontainers.image.url="https://projectsveltos.io" \
-      org.opencontainers.image.documentation="https://projectsveltos.github.io/sveltos/" \
+      org.opencontainers.image.documentation="https://docs.projectsveltos.io/" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.vendor="projectsveltos" \
       org.opencontainers.image.title="dashboard" \

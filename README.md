@@ -11,7 +11,7 @@
 
 |                 🌐 Website                 |                     📚 Documentation                     |                          📅 Book a Demo                           |              💼 Enterprise Support              |                                  🏢 Adopters                                  |
 | :----------------------------------------: | :------------------------------------------------------: | :---------------------------------------------------------------: | :---------------------------------------------: | :---------------------------------------------------------------------------: |
-| [Visit](https://website.projectsveltos.io) | [Get Started](https://projectsveltos.github.io/sveltos/) | [Schedule 30 min](https://cal.com/gianluca-mardente-nuclsu/30min) | [Contact Us](mailto:gianluca@projectsveltos.io) | [View List](https://github.com/projectsveltos/adopters/blob/main/ADOPTERS.md) |
+| [Visit](https://projectsveltos.io) | [Get Started](https://docs.projectsveltos.io/) | [Schedule 30 min](https://cal.com/gianluca-mardente-nuclsu/30min) | [Contact Us](mailto:gianluca@projectsveltos.io) | [View List](https://github.com/projectsveltos/adopters/blob/main/ADOPTERS.md) |
 
 </div>
 
@@ -20,7 +20,7 @@
   <img src="https://raw.githubusercontent.com/projectsveltos/sveltos/main/docs/assets/mascott/admiral-sveltopus-fleet-whitebg.png" width="220" alt="Admiral Sveltopus, the Sveltos mascot">
 </p>
 
-Please refere to sveltos [documentation](https://projectsveltos.github.io/sveltos/).
+Please refere to sveltos [documentation](https://docs.projectsveltos.io/).
 
 ## What this repository is
 
@@ -38,7 +38,7 @@ $ kubectl apply -f https://raw.githubusercontent.com/projectsveltos/sveltos/main
 
 To access the dashboard, you'll need to expose the dashboard service in the projectsveltos namespace. Currently, it's configured as a ClusterIP service, which limits access to within the cluster. To expose it externally, you can either change the service type to LoadBalancer or utilize an Ingress/Gateway API.
 
-Refer to the [documentation](https://projectsveltos.github.io/sveltos/getting_started/optional/dashboard/) for more information.
+Refer to the [documentation](https://docs.projectsveltos.io/getting_started/optional/dashboard/) for more information.
 
 ## Contributing
 

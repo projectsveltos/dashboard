@@ -20,7 +20,7 @@ export const PageHeading = ({
             <p className="text-muted-foreground text-sm w-full md:w-2/3">
               {description}
               <a
-                href="https://projectsveltos.github.io/sveltos/"
+                href="https://docs.projectsveltos.io/"
                 className="text-primary hover:text-primary/80 ml-1"
               >
                 Docs

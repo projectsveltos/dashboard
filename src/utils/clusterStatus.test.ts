@@ -30,10 +30,20 @@ describe("getClusterStatus", () => {
     expect(getClusterStatus(cluster([]))).toBe("provisioning");
   });
 
-  it("is failed when a feature has a failure message", () => {
+  it("is failed when a feature is failed, with or without a failure message", () => {
+    expect(getClusterStatus(cluster([feature("Failed", "timeout")]))).toBe(
+      "failed",
+    );
+    expect(getClusterStatus(cluster([feature("Failed")]))).toBe("failed");
     expect(
-      getClusterStatus(cluster([feature("Provisioning", "timeout")])),
+      getClusterStatus(cluster([feature("FailedNonRetriable", "invalid")])),
     ).toBe("failed");
+  });
+
+  it("is provisioning, not failed, while a feature retries after a failed attempt", () => {
+    expect(
+      getClusterStatus(cluster([feature("Provisioning", "not healthy yet")])),
+    ).toBe("provisioning");
   });
 
   it("is pending, not provisioning, while the cluster waits for a maxUpdate slot", () => {

@@ -3,12 +3,20 @@ import { MatchingCluster } from "@/types/profile.types";
 export type ClusterStatus =
   "failed" | "pending" | "provisioning" | "provisioned";
 
+// Feature statuses addon-controller uses to report a failure
+const FAILED_FEATURE_STATUSES = ["Failed", "FailedNonRetriable"];
+
 // The status of a cluster is derived from the status of its features and from its place in the rollout
 export function getClusterStatus(
   cluster: Pick<MatchingCluster, "clusterFeatureSummaries" | "rolloutState">,
 ): ClusterStatus {
   const features = cluster.clusterFeatureSummaries;
-  if (features.some((feature) => feature.failureMessage)) {
+  // A feature still Provisioning can carry a failure message: the last attempt failed (for instance a
+  // health check not passing yet) and Sveltos retries. It is not reported as failed, the message is shown
+  // in the feature details.
+  if (
+    features.some((feature) => FAILED_FEATURE_STATUSES.includes(feature.status))
+  ) {
     return "failed";
   }
 

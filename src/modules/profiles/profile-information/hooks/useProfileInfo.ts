@@ -24,6 +24,9 @@ const useProfileInfo = (
   profile_name: string,
   profile_kind: string,
   enabled: boolean = true,
+  // How long to wait before loading the profile again, given the last answer. The profile is not reloaded
+  // by default: a form which shows it must not be refreshed under the user.
+  refetchInterval?: (profile?: ProfileInfo) => number | false,
 ): UseQueryResult<ProfileInfo, Error> => {
   const queryKey = useMemo(
     () => ["profile-info", profile_namespace, profile_name, profile_kind],
@@ -34,6 +37,9 @@ const useProfileInfo = (
     queryFn: () =>
       fetchProfileInfo(profile_namespace, profile_name, profile_kind),
     enabled,
+    refetchInterval: refetchInterval
+      ? (query) => refetchInterval(query.state.data)
+      : false,
   });
 };
 

@@ -35,6 +35,7 @@ import {
   rolloutStateStyle,
 } from "@/utils/rolloutState";
 import { ClusterStatus, getClusterStatus } from "@/utils/clusterStatus";
+import { sortMatchingClusters } from "@/utils/matchingClusters";
 import { useTranslation } from "react-i18next";
 
 function ClusterStatusBadge({ status }: { status: ClusterStatus }) {
@@ -76,7 +77,10 @@ export default function MatchingClusterTable({
     rolloutFilter !== "all" && rolloutCounts[rolloutFilter] === 0
       ? "all"
       : rolloutFilter;
-  const visibleClusters = filterByRolloutState(data, activeFilter);
+  const visibleClusters = filterByRolloutState(
+    sortMatchingClusters(data),
+    activeFilter,
+  );
 
   const toggleAccordion = (accordionId: string) => {
     setOpenAccordions((prev) =>

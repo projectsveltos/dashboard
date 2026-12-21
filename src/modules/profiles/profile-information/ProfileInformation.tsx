@@ -6,6 +6,7 @@ import { ProfileInfoHeading } from "@/modules/profiles/profile-information/compo
 import { ProfileSpecCard } from "@/modules/profiles/profile-information/components/ProfileInfo/ProfileSpec";
 import { ProfileRelations } from "@/modules/profiles/profile-information/components/ProfileRelations/ProfileRelations";
 import MatchingClusterTable from "@/modules/profiles/profile-information/components/ClusterTable/MatchingClusterTable";
+import { getProfileRefetchInterval } from "@/utils/profileRefresh";
 import useProfileInfo from "@/modules/profiles/profile-information/hooks/useProfileInfo";
 import { LoadingPage } from "@/lib/components/ui/feedback/LoadingPage";
 import { Button } from "@/lib/components/ui/inputs/button";
@@ -25,7 +26,13 @@ export function ProfileInformation() {
   const navigate = useNavigate();
   const { namespace = "", name = "", kind = "" } = useParams();
 
-  const { data, isLoading, isSuccess } = useProfileInfo(namespace, name, kind);
+  const { data, isLoading, isSuccess } = useProfileInfo(
+    namespace,
+    name,
+    kind,
+    true,
+    getProfileRefetchInterval,
+  );
   const deleteProfile = useDeleteProfile();
 
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);

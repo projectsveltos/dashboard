@@ -15,6 +15,10 @@ import { PromotionStageDetails } from "@/types/promotion.types";
 import { getStageFailureMessage, getStageState } from "@/utils/promotionState";
 import useProfileInfo from "@/modules/profiles/profile-information/hooks/useProfileInfo";
 import MatchingClusterTable from "@/modules/profiles/profile-information/components/ClusterTable/MatchingClusterTable";
+import {
+  getProfileRefetchInterval,
+  PROFILE_REFRESH_INTERVAL_MS,
+} from "@/utils/profileRefresh";
 import { describeStageStatus } from "@/utils/stageStatusText";
 import { StageStateBadge } from "./StateBadge";
 
@@ -108,11 +112,18 @@ export function StagePanel({
   // The ClusterProfile of a stage is created when the pipeline reaches the stage
   const reached = state !== "notStarted";
 
+  // The clusters are loaded apart from the stage. While the stage is moving they are reloaded, and the stage
+  // can also change the profile (an approval): once the clusters are settled the stage may still move on.
+  const stageIsMoving = state !== "done" && state !== "doneWithFailures";
   const profile = useProfileInfo(
     "",
     stage.clusterProfileName,
     "ClusterProfile",
     reached,
+    (profileInfo) =>
+      stageIsMoving && reached
+        ? PROFILE_REFRESH_INTERVAL_MS
+        : getProfileRefetchInterval(profileInfo),
   );
 
   return (

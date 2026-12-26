@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ExternalLink } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 
 import { Card } from "@/lib/components/ui/data-display/card";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,7 @@ export function StageCard({
         }
       }}
       className={cn(
-        "flex-1 min-w-56 p-4 space-y-3 cursor-pointer hover:bg-accent/40",
+        "flex-1 min-w-56 p-4 space-y-3 cursor-pointer hover:bg-accent/40 hover:border-primary hover:shadow-md",
         awaitingApproval && "border-amber-500 bg-amber-50 dark:bg-amber-950/30",
         selected && "ring-2 ring-primary",
       )}
@@ -151,6 +151,19 @@ export function StageCard({
             </span>
           )}
         </div>
+      )}
+
+      {/* Tells that the card can be clicked: the details of the selected stage are shown below the stages */}
+      <div className="flex items-center justify-between border-t pt-2 text-xs font-semibold text-primary">
+        <span>{t("common.stage_details")}</span>
+        <ChevronDown className="h-4 w-4" aria-hidden="true" />
+      </div>
+      {selected && (
+        // A caret which points at the details of the selected stage
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-primary bg-card"
+        />
       )}
     </Card>
   );

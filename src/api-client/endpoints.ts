@@ -9,6 +9,7 @@ export const API_ENDPOINTS = {
   PROFILES: "/profiles",
   PROFILE: "/profile",
   DRY_RUN_CHANGES: "/dryRunChanges",
+  COMPARE_CLUSTERS: "/compareClusters",
   MCP_INSTALLATION: "/installation",
   MCP_CLUSTER_DEBUG: "/debugCluster",
   MCP_PROFILE_CLUSTER_DEBUG: "/debugProfileCluster",

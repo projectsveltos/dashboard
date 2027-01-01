@@ -8,6 +8,7 @@ import { McpButton } from "@/lib/components/ui/inputs/mcp-button";
 import { DebugClusterResponse } from "@/hooks/useMcp";
 import { useTranslation } from "react-i18next";
 import { getMcpErrorMessage } from "@/utils/mcpErrorMessage";
+import { CompareWithButton } from "@/modules/compare/components/CompareWithButton";
 
 type ClusterHeadingProps = {
   name: string;
@@ -116,6 +117,8 @@ export const ClusterHeading = ({
         )}
 
         <div className="hidden items-center gap-2 md:ml-auto md:flex">
+          {/* Tells the status badges on the left from the actions */}
+          <div className="mx-1.5 h-6 w-px bg-muted-foreground/40" />
           <McpButton
             onClick={triggerOutdatedHelmChartsQuery}
             isLoading={outdatedHelmChartsQuery?.isFetching}
@@ -145,6 +148,7 @@ export const ClusterHeading = ({
           >
             {t("common.debug")}
           </McpButton>
+          {namespace && <CompareWithButton namespace={namespace} name={name} />}
           <RefreshButton />
         </div>
       </div>

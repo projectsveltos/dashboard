@@ -29,6 +29,7 @@ import { OverviewPage } from "@/modules/overview/OverviewPage";
 import { DryRunPage } from "@/modules/dry-run/DryRunPage";
 import { DryRunView } from "@/modules/dry-run/DryRunView";
 import { EnterprisePage } from "@/modules/enterprise/EnterprisePage";
+import { ComparePage } from "@/modules/compare/ComparePage";
 
 const defaultTab = appConfig.defaultType;
 const defaultPage = appConfig.defaultPage;
@@ -146,6 +147,10 @@ export const routes: RouteObject[] = [
       {
         path: "/sveltos/cluster/:tab/:namespace/:name",
         element: <ClusterInfoById />,
+      },
+      {
+        path: "/sveltos/compare/:firstType/:firstNamespace/:firstName/:secondType/:secondNamespace/:secondName",
+        element: <ComparePage />,
       },
       {
         path: "/sveltos/enterprise",

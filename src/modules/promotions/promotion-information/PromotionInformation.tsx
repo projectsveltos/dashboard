@@ -23,6 +23,7 @@ import {
 } from "@/modules/promotions/components/ApprovePromotionAction";
 import { PromotionStatusBanner } from "@/modules/promotions/components/PromotionStatusBanner";
 import { StageCard } from "@/modules/promotions/components/StageCard";
+import { StageConnector } from "@/modules/promotions/components/StageConnector";
 import { StagePanel } from "@/modules/promotions/components/StagePanel";
 
 export function PromotionInformation() {
@@ -87,7 +88,11 @@ export function PromotionInformation() {
         }
       />
 
-      <div className="flex items-stretch gap-2 overflow-x-auto p-1">
+      <p className="px-1 text-sm text-muted-foreground">
+        {t("common.select_stage_hint")}
+      </p>
+      {/* The bottom padding leaves room for the caret under the selected stage */}
+      <div className="-mt-2 flex items-stretch gap-2 overflow-x-auto px-1 pt-1 pb-3">
         {data.stages.map((stage, index) => (
           <Fragment key={stage.name}>
             <StageCard
@@ -97,20 +102,12 @@ export function PromotionInformation() {
               awaitingApproval={stage.name === awaitingApprovalName}
             />
             {index < data.stages.length - 1 && (
-              <div className="flex items-center">
-                <Badge
-                  variant={
-                    data.stages[index + 1].name === awaitingApprovalName
-                      ? "warning"
-                      : "outline"
-                  }
-                  className="whitespace-nowrap"
-                >
-                  {stage.trigger === "manual"
-                    ? t("common.trigger_manual")
-                    : t("common.trigger_auto")}
-                </Badge>
-              </div>
+              <StageConnector
+                trigger={stage.trigger}
+                awaitingApproval={
+                  data.stages[index + 1].name === awaitingApprovalName
+                }
+              />
             )}
           </Fragment>
         ))}
